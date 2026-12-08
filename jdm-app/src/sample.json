@@ -1,0 +1,61 @@
+{
+  "nodes": [
+    {
+      "id": "input",
+      "type": "inputNode",
+      "name": "Request",
+      "position": { "x": 80, "y": 200 },
+      "content": {}
+    },
+    {
+      "id": "age",
+      "type": "expressionNode",
+      "name": "Age",
+      "position": { "x": 360, "y": 200 },
+      "content": {
+        "expressions": [
+          { "id": "e1", "key": "dob", "value": "dob" },
+          { "id": "e2", "key": "isAlcoholic", "value": "isAlcoholic" },
+          { "id": "e3", "key": "isSmoker", "value": "isSmoker" },
+          { "id": "e4", "key": "isDiabetic", "value": "isDiabetic" },
+          { "id": "e5", "key": "age", "value": "d().diff(d(dob), 'year')" }
+        ]
+      }
+    },
+    {
+      "id": "risk",
+      "type": "decisionTableNode",
+      "name": "Risk",
+      "position": { "x": 640, "y": 200 },
+      "content": {
+        "hitPolicy": "first",
+        "inputs": [
+          { "id": "in_age", "name": "Age", "field": "age" },
+          { "id": "in_smoker", "name": "Smoker", "field": "isSmoker" },
+          { "id": "in_alcohol", "name": "Alcoholic", "field": "isAlcoholic" },
+          { "id": "in_diabetic", "name": "Diabetic", "field": "isDiabetic" }
+        ],
+        "outputs": [{ "id": "out_risk", "name": "Risk", "field": "risk" }],
+        "rules": [
+          { "_id": "r1", "in_age": "", "in_smoker": "true", "in_alcohol": "true", "in_diabetic": "", "out_risk": "'high'" },
+          { "_id": "r2", "in_age": "> 60", "in_smoker": "", "in_alcohol": "", "in_diabetic": "true", "out_risk": "'high'" },
+          { "_id": "r3", "in_age": "", "in_smoker": "true", "in_alcohol": "", "in_diabetic": "", "out_risk": "'medium'" },
+          { "_id": "r4", "in_age": "", "in_smoker": "", "in_alcohol": "", "in_diabetic": "true", "out_risk": "'medium'" },
+          { "_id": "r5", "in_age": "", "in_smoker": "", "in_alcohol": "", "in_diabetic": "", "out_risk": "'low'" }
+        ]
+      }
+    },
+    {
+      "id": "output",
+      "type": "outputNode",
+      "name": "Response",
+      "position": { "x": 920, "y": 200 },
+      "content": {}
+    }
+  ],
+  "edges": [
+    { "id": "ed1", "type": "edge", "sourceId": "input", "targetId": "age" },
+    { "id": "ed2", "type": "edge", "sourceId": "age", "targetId": "risk" },
+    { "id": "ed3", "type": "edge", "sourceId": "risk", "targetId": "output" }
+  ]
+}
