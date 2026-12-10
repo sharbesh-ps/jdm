@@ -6,12 +6,36 @@
       "includeFiles": "node_modules/@gorules/zen-engine-linux-x64-gnu/**"
     }
   },
+  "rewrites": [
+    {
+      "source": "/api/rules",
+      "destination": "https://jdm-backend-g8nt.onrender.com/api/rules"
+    },
+    {
+      "source": "/api/rules/:path*",
+      "destination": "https://jdm-backend-g8nt.onrender.com/api/rules/:path*"
+    },
+    {
+      "source": "/api/actions",
+      "destination": "https://jdm-backend-g8nt.onrender.com/api/actions"
+    },
+    {
+      "source": "/api/quote",
+      "destination": "https://jdm-backend-g8nt.onrender.com/api/quote"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "Cross-Origin-Embedder-Policy", "value": "require-corp" },
-        { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" }
+        {
+          "key": "Cross-Origin-Embedder-Policy",
+          "value": "require-corp"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        }
       ]
     }
   ]
