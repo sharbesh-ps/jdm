@@ -1,0 +1,5 @@
+/* Let tab panels fill the remaining height, so the simulator's flowchart has room */
+.rules-tabs .ant-tabs-content,
+.rules-tabs .ant-tabs-tabpane {
+  height: 100%;
+}

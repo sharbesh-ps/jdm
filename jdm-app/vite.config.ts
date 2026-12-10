@@ -1,4 +1,5 @@
 import react from '@vitejs/plugin-react'
+import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 
 // The decision engine runs in ../jdm-backend. Start it with `npm run dev` there;
@@ -12,6 +13,15 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [react()],
+  build: {
+    // Two pages: the original editor, and the Pricing Rules prototype kept separate for comparison
+    rolldownOptions: {
+      input: {
+        main: resolve(import.meta.dirname, 'index.html'),
+        rules: resolve(import.meta.dirname, 'rules.html'),
+      },
+    },
+  },
   server: {
     headers: {
       'Cross-Origin-Embedder-Policy': 'require-corp',

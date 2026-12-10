@@ -6,8 +6,10 @@ import '@gorules/jdm-editor/dist/style.css';
 import sample from './sample.json';
 import JsonPanel from './JsonPanel';
 import TablePanel from './TablePanel';
+import RulesApp from './rules/RulesApp';
 
-type Tab = 'flow' | 'table';
+type Tab = 'flow' | 'table' | 'rules';
+const TAB_LABELS: Record<Tab, string> = { flow: 'Flow', table: 'Table', rules: 'Rules (antd)' };
 
 function App() {
   const [value, setValue] = useState<DecisionGraphType>(sample as DecisionGraphType);
@@ -29,7 +31,7 @@ function App() {
       {/* Left: the visual editor, as a flowchart or as tables */}
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
         <div role="tablist" style={tabStyles.bar}>
-          {(['flow', 'table'] as const).map((t) => (
+          {(['flow', 'table', 'rules'] as const).map((t) => (
             <button
               key={t}
               role="tab"
@@ -37,7 +39,7 @@ function App() {
               onClick={() => setTab(t)}
               style={{ ...tabStyles.tab, ...(tab === t ? tabStyles.active : {}) }}
             >
-              {t === 'flow' ? 'Flow' : 'Table'}
+              {TAB_LABELS[t]}
             </button>
           ))}
         </div>
@@ -94,6 +96,13 @@ function App() {
           {tab === 'table' && (
             <div style={{ flex: 1, minHeight: 0 }}>
               <TablePanel value={value} onChange={setValue} />
+            </div>
+          )}
+
+          {/* Preview of the Pricing Rules prototype (also at /rules.html); uses its own saved rules, not this graph */}
+          {tab === 'rules' && (
+            <div style={{ flex: 1, minHeight: 0 }}>
+              <RulesApp embedded />
             </div>
           )}
         </JdmConfigProvider>

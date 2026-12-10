@@ -2,11 +2,14 @@
 //
 //   GET  /api/health     → { status: "ok" }
 //   POST /api/simulate   → { graph, context } in, engine result (with trace) out
+//   /api/rules, /api/actions, /api/quote → pricing rules (see src/rules/routes.ts)
 //
 // Env: PORT (default 3100), CORS_ORIGIN (optional, e.g. https://jdm.example.com;
 // not needed in development because jdm-app's Vite server proxies /api here).
 import { createServer } from 'node:http'
-import { sendJson } from './http.ts'
+import { HttpError, sendJson } from './http.ts'
+import { handleRules } from './rules/routes.ts'
+import { disposeRulesEngine } from './rules/engine.ts'
 import { disposeEngine, handleSimulate } from './simulate.ts'
 
 const PORT = Number(process.env.PORT ?? 3100)
@@ -17,8 +20,8 @@ const server = createServer(async (req, res) => {
 
   if (CORS_ORIGIN) {
     res.setHeader('Access-Control-Allow-Origin', CORS_ORIGIN)
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS')
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-User')
     res.setHeader('Vary', 'Origin')
     if (req.method === 'OPTIONS') {
       res.statusCode = 204
@@ -31,10 +34,14 @@ const server = createServer(async (req, res) => {
       sendJson(res, 200, { status: 'ok' })
     } else if (path === '/api/simulate' && req.method === 'POST') {
       await handleSimulate(req, res)
-    } else {
+    } else if (!(await handleRules(req, res, path))) {
       sendJson(res, 404, { message: `No route for ${req.method} ${path}` })
     }
   } catch (e) {
+    if (e instanceof HttpError) {
+      if (!res.headersSent) sendJson(res, e.status, { message: e.message })
+      return
+    }
     console.error(e)
     if (!res.headersSent) sendJson(res, 500, { message: 'Internal server error' })
     else res.end()
@@ -57,6 +64,7 @@ server.listen(PORT, () => {
 function shutdown() {
   server.close(() => {
     disposeEngine()
+    disposeRulesEngine()
     process.exit(0)
   })
 }
